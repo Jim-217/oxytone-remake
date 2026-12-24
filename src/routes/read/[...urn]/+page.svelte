@@ -2,6 +2,9 @@
 	import './treebank.css'
 	import type { PageProps } from './$types'
 	import '#lib/word.css'
+	import '#lib/analysis.css'
+	import { android } from '#lib/android.js'
+	import { markAnalysis } from '#lib/analysis.js'
 	import Morphology from '#lib/components/morphology.svelte'
 	import Definition from '#lib/components/definition.svelte'
 	import Nav from '#lib/components/nav.svelte'
@@ -60,6 +63,11 @@
 			// article carries `scroll-smooth`, so this animates without asking.
 			if (overlap > 0) article.scrollTop += overlap + 16
 		})
+	})
+
+	$effect(() => {
+		if (!android || !g.analysis || !g.selected || !g.body?.contains(g.selected)) return
+		return markAnalysis(g.body, g.selected)
 	})
 
 	// Tapping the selected word again clears it, so the sheet has a natural close.

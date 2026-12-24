@@ -1,0 +1,56 @@
+@reference '../app.css';
+
+/* What analysis.ts puts on the words around the selected one. */
+.w {
+	&.head {
+		@apply underline decoration-2 underline-offset-8;
+	}
+
+	&.sbj,
+	&.comp-obj,
+	&.acc-obj,
+	&.dat-obj,
+	&.gen-obj {
+		@apply rounded-xs outline-1;
+	}
+
+	&.sbj {
+		@apply bg-nom-50 outline-nom-200;
+	}
+
+	&.acc-obj {
+		@apply bg-acc-50 outline-acc-200;
+	}
+
+	&.comp-obj {
+		@apply bg-blue-50 outline-blue-200;
+	}
+
+	&.dat-obj {
+		@apply bg-dat-50 outline-dat-200;
+	}
+
+	&.gen-obj {
+		@apply bg-gen-50 outline-gen-200;
+	}
+
+	&.left-bound,
+	&.right-bound {
+		@apply relative;
+	}
+
+	/* Drawn rather than typed as 「 and 」, which only Asian fonts have. */
+	&.left-bound::before,
+	&.right-bound::after {
+		@apply absolute h-2.5 w-1.5 border-gray-500;
+		content: '';
+	}
+
+	&.left-bound::before {
+		@apply -top-0.5 -left-1 border-t-2 border-l-2;
+	}
+
+	&.right-bound::after {
+		@apply -right-1 -bottom-0.5 border-r-2 border-b-2;
+	}
+}

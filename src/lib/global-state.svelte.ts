@@ -29,6 +29,9 @@ const g = $state({
 	// The words gathered for the flashcard deck, only meaningful while `selecting`.
 	selection: new SvelteSet<WordElement>(),
 	smoothBreathings: stored('smoothBreathings', true),
+	// Whether a selected word's place in its sentence is marked (#lib/analysis.js).
+	// Offered in the Android app only.
+	analysis: stored('analysis', true),
 	verbs: stored('verbs', false),
 	colors: stored('colors', false),
 	// The reader's own colour for each case, overriding the theme's. A case left
@@ -60,6 +63,7 @@ if (browser) {
 
 	$effect.root(() => {
 		$effect(() => localStorage.setItem('verbs', JSON.stringify(g.verbs)))
+		$effect(() => localStorage.setItem('analysis', JSON.stringify(g.analysis)))
 		$effect(() => localStorage.setItem('colors', JSON.stringify(g.colors)))
 		$effect(() => localStorage.setItem('smoothBreathings', JSON.stringify(g.smoothBreathings)))
 		$effect(() => localStorage.setItem('justify', JSON.stringify(g.justify)))
