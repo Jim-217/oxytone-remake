@@ -13,7 +13,7 @@
 import { version } from '$app/env'
 import { assets, immutable } from '$app/manifest'
 import { self as sw } from '$app/service-worker'
-import { lookup, offlineMissHtml, wiktionaryHtml } from '#lib/dictionary.js'
+import { offlineDefinition } from '#lib/dictionary.js'
 
 // Keyed to the build, so a deploy drops the previous shell wholesale.
 const SHELL = `oxytone-shell-${version}`
@@ -191,8 +191,7 @@ async function definition(request: Request, url: URL) {
 
 		// The path is /data/define/{lemma}, percent-encoded.
 		const lemma = decodeURIComponent(url.pathname.split('/').pop() ?? '')
-		const senses = lemma ? await lookup(lemma).catch(() => undefined) : undefined
-		const html = senses?.length ? wiktionaryHtml(lemma, senses) : offlineMissHtml()
+		const html = await offlineDefinition(lemma)
 
 		// 200 rather than an error status: definition.svelte reads the body as the
 		// entry, and this *is* the entry — the best one available without a network.

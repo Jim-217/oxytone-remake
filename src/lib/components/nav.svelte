@@ -11,6 +11,8 @@
 	import { toggleSmoothBreathing } from '#lib/word.js'
 	import type { Attachment } from 'svelte/attachments'
 	import { dev } from '$app/env'
+	import { android } from '#lib/android.js'
+	import DownloadIcon from '~icons/heroicons/arrow-down-tray-16-solid'
 
 	// `tools` turns off the reading aids, for a page that has no treebank to apply
 	// them to: flashcards builds a deck out of selected words, and the settings
@@ -82,7 +84,12 @@ centred page can confine them to its own column. -->
 		]}>
 		<a href="/" class="text-gray-800">oxytone</a>
 		<div class="grow"></div>
-		{#if !net.online}
+		{#if android}
+			<Button href="/downloads">
+				<DownloadIcon />
+				<span class="max-sm:sr-only">downloads</span>
+			</Button>
+		{:else if !net.online}
 			<!-- Says why definitions may be thinner than usual, before the reader clicks
 		a word and wonders. Text-free at every width: it is a status, not a control,
 		and it should not push the actual tools around. -->
@@ -111,6 +118,8 @@ centred page can confine them to its own column. -->
 		{#if tools}
 			<FlashcardsMenu />
 		{/if}
-		<SettingsMenu display={tools || translation} {translation} />
+		{#if tools || translation || !android}
+			<SettingsMenu display={tools || translation} {translation} />
+		{/if}
 	</div>
 </nav>

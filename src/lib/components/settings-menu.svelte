@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui'
 	import type { Snippet } from 'svelte'
+	import { android } from '#lib/android.js'
 	import Button from '#lib/components/button.svelte'
 	import g, { CASES, DEFAULT_CASE_COLORS } from '#lib/global-state.svelte.js'
 	import SettingsIcon from '~icons/heroicons/adjustments-horizontal-16-solid'
@@ -200,34 +201,38 @@
 						</DropdownMenu.CheckboxItem>
 					{/if}
 				{/if}
-
-				<DropdownMenu.Separator class="my-1 border-t border-gray-200" />
 			{/if}
 
-			<div class="px-1 py-1">
-				<span class="font-sans-sc block lowercase">offline</span>
-				<p class="text-[0.65rem] text-gray-600">
-					{#if entries === undefined}
-						Checking the dictionary…
-					{:else if entries > 0}
-						{entries.toLocaleString()} Wiktionary entries stored{cognates
-							? `, ${cognates.toLocaleString()} with cognates`
-							: ''}. These work without a connection; LSJ always needs one.
-					{:else}
-						Store the Wiktionary dictionary (about 650 KB) so definitions work without a
-						connection.
-					{/if}
-				</p>
-				<div class="flex flex-wrap gap-x-1 pt-1">
-					{#if entries === 0}
-						<!-- inert rather than disabled: it is what button.svelte greys out. -->
-						<Button onclick={download} inert={busy}>
-							{busy ? 'downloading…' : 'download dictionary'}
-						</Button>
-					{/if}
-					<Button onclick={clearAll} inert={busy} danger>clear offline data</Button>
+			<!-- The Android app has its downloads page for this. -->
+			{#if !android}
+				{#if display}
+					<DropdownMenu.Separator class="my-1 border-t border-gray-200" />
+				{/if}
+				<div class="px-1 py-1">
+					<span class="font-sans-sc block lowercase">offline</span>
+					<p class="text-[0.65rem] text-gray-600">
+						{#if entries === undefined}
+							Checking the dictionary…
+						{:else if entries > 0}
+							{entries.toLocaleString()} Wiktionary entries stored{cognates
+								? `, ${cognates.toLocaleString()} with cognates`
+								: ''}. These work without a connection; LSJ always needs one.
+						{:else}
+							Store the Wiktionary dictionary (about 650 KB) so definitions work
+							without a connection.
+						{/if}
+					</p>
+					<div class="flex flex-wrap gap-x-1 pt-1">
+						{#if entries === 0}
+							<!-- inert rather than disabled: it is what button.svelte greys out. -->
+							<Button onclick={download} inert={busy}>
+								{busy ? 'downloading…' : 'download dictionary'}
+							</Button>
+						{/if}
+						<Button onclick={clearAll} inert={busy} danger>clear offline data</Button>
+					</div>
 				</div>
-			</div>
+			{/if}
 		</DropdownMenu.Content>
 	</DropdownMenu.Portal>
 </DropdownMenu.Root>

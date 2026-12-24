@@ -2,7 +2,7 @@
 	import { Popover } from 'bits-ui'
 	import { lemma } from '#lib/word.js'
 	import { page } from '$app/state'
-	import { dataUrl } from '#lib/api.js'
+	import { getDefinition } from '#lib/api.js'
 	import Button from '#lib/components/button.svelte'
 	import g from '#lib/global-state.svelte.js'
 	import StudentIcon from '~icons/heroicons/academic-cap-16-solid'
@@ -29,11 +29,9 @@
 		try {
 			const tags = `author-${segments[2]} work-${segments[3]}`
 			const rows = await Promise.all(
-				lemmas.map(async lemma => {
-					const res = await fetch(dataUrl(`define/${encodeURIComponent(lemma)}`))
-					if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${res.url}`)
-					return [lemma, await res.text(), tags].map(field).join('\t')
-				})
+				lemmas.map(async lemma =>
+					[lemma, await getDefinition(lemma), tags].map(field).join('\t')
+				)
 			)
 			const directives = [
 				'#separator:Tab',

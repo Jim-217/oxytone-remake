@@ -10,6 +10,8 @@
 // This module is imported by both the page and the service worker, so it holds
 // no runes and touches no DOM: IndexedDB and string building only.
 
+import { android } from '#lib/android.js'
+
 // Bumped when the TSV changes, to re-populate a store built from older data.
 // Not the file's content hash — the URL is fixed (see the wiktionary plugin in
 // vite.config.ts) precisely so the cached copy is invalidated by this instead.
@@ -102,7 +104,16 @@ export async function status(): Promise<{
 // the difference between fine and an out-of-memory kill on a cheap phone.
 // Rows are written in batches, so a dropped connection leaves a partial store
 // that the version marker (written only at the end) correctly treats as absent.
-export async function populate(signal?: AbortSignal): Promise<number> {
+//
+// Everyone who asks while it is under way gets the same download.
+export function populate(signal?: AbortSignal): Promise<number> {
+	running ??= download(signal).finally(() => (running = undefined))
+	return running
+}
+
+let running: Promise<number> | undefined
+
+async function download(signal?: AbortSignal): Promise<number> {
 	const state = await status()
 	const current = state.version === VERSION
 	// Each file is skipped on its own. They are downloaded together but their
@@ -459,6 +470,15 @@ function splitRoot(root: string): [string, string, string] {
 			]
 }
 
+// The entry for a lemma from Wiktionary alone, for when LSJ cannot be reached.
+export async function offlineDefinition(lemma: string): Promise<string> {
+	// The app's copy is on the device, but takes a moment to import on the first start.
+	// A word tapped before then waits for it.
+	if (android) await populate().catch(() => {})
+	const senses = lemma ? await lookup(lemma).catch(() => undefined) : undefined
+	return senses?.length ? wiktionaryHtml(lemma, senses) : offlineMissHtml()
+}
+
 // Shown when the network is gone and Wiktionary has no entry for this lemma —
 // about 15% of them. A stated answer rather than the generic fetch error, which
 // would otherwise read as a bug.
@@ -466,7 +486,7 @@ export function offlineMissHtml(): string {
 	return (
 		'<section class="source" data-source="offline">' +
 		'<p class="offline-note">No offline definition for this word. ' +
-		'LSJ entries need a connection.</p>' +
+		`${android ? 'LSJ is among the downloads.' : 'LSJ entries need a connection.'}</p>` +
 		'</section>'
 	)
 }

@@ -1,0 +1,59 @@
+name: Android app
+
+# Checks the code and builds a debug APK, kept as an artifact of the run.
+on:
+  push:
+    branches: [main, android-app]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm lint
+        if: always()
+      # The website's own build, which the app shares its code with.
+      - run: pnpm build
+        if: always()
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:android
+      # The app downloads its data from the releases of the repository it was built in.
+      - run: >
+          ./gradlew testDebugUnitTest assembleDebug
+          -PpacksUrl=https://github.com/${{ github.repository }}/releases/download/packs/
+        working-directory: android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: oxytone-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk

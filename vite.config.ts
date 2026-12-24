@@ -1,4 +1,5 @@
 import adapter from '@sveltejs/adapter-cloudflare'
+import adapterStatic from '@sveltejs/adapter-static'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import { sveltekit } from '@sveltejs/kit/vite'
@@ -79,6 +80,10 @@ function wiktionary(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
+	// `vite build --mode android`: the interface as plain files for the Android app
+	// (android/), whose Java side answers /data/ in the Worker's place.
+	const android = mode === 'android'
+
 	// Vite does not load .env into process.env for its own config.
 	const env = loadEnv(mode, process.cwd(), ['SENTRY_', 'PUBLIC_'])
 	// The only cross-origin host the browser talks to. An unset DSN parses to null
@@ -112,7 +117,11 @@ export default defineConfig(({ mode }) => {
 				// warns custom_element_props_identifier, because it takes its props whole.
 				dynamicCompileOptions: ({ filename }) =>
 					filename.startsWith('~icons/') ? { customElement: false } : undefined,
-				adapter: adapter(),
+				adapter: android
+					? adapterStatic({ pages: 'build-android', fallback: 'index.html' })
+					: adapter(),
+				// The app has every file on the device already, so there is nothing to cache.
+				serviceWorker: { register: !android },
 				// Here so SvelteKit can nonce its inline hydration script.
 				csp: {
 					mode: 'auto',

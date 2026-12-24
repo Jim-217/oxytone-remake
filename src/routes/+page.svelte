@@ -3,6 +3,8 @@
 	import SearchIcon from '~icons/heroicons/magnifying-glass-16-solid'
 	import type { PageProps } from './$types'
 	import { dev } from '$app/env'
+	import { android } from '#lib/android.js'
+	import DownloadIcon from '~icons/heroicons/arrow-down-tray-16-solid'
 	import './styles.css'
 
 	let { data }: PageProps = $props()
@@ -68,6 +70,14 @@
 			>. Sponsorships would enable new features, such as semantic corpus search.
 		</p>
 	</div>
+	{#if android}
+		<div class="mb-12 flex justify-center md:ml-24 lg:mx-auto lg:max-w-[60ch]">
+			<Button href="/downloads" class="pointer-events-auto border border-blue-700 px-2">
+				<DownloadIcon />
+				downloads
+			</Button>
+		</div>
+	{/if}
 	{#if dev}
 		<div class="mb-12 flex justify-center md:ml-24 lg:mx-auto lg:max-w-[60ch]">
 			<Button href="/search" class="pointer-events-auto border border-blue-700 px-2">

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Oxytone</string>
+    <string name="title_activity_main">Oxytone</string>
+    <string name="package_name">xyz.oxytone.app</string>
+    <string name="custom_url_scheme">xyz.oxytone.app</string>
+</resources>

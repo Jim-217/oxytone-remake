@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/env'
-	import { dataUrl } from '#lib/api.js'
+	import { getDefinition } from '#lib/api.js'
 	import '#lib/components/ref.svelte'
 	import ky from 'ky'
 	import ExternalIcon from '~icons/heroicons/arrow-top-right-on-square-16-solid'
@@ -17,12 +17,6 @@
 	let cognates = $derived(cognatesFor(lemma).catch(() => undefined))
 
 	type Source = { source: string; html: string }
-
-	async function fetchDefinition(lemma: string): Promise<string> {
-		const res = await fetch(dataUrl(`define/${encodeURIComponent(lemma)}`))
-		if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${res.url}`)
-		return await res.text()
-	}
 
 	// The endpoint returns one <section data-source> per dictionary; split them so
 	// each can be followed by its own external link. DOMParser is browser-only, so
@@ -44,7 +38,7 @@
 </script>
 
 {#if lemma && /\p{L}+/u.test(lemma)}
-	{#await fetchDefinition(lemma)}
+	{#await getDefinition(lemma)}
 		<!-- Held invisible for the first 150ms (see .skeleton in definition.css), so
 		     it only appears when a lookup is actually slow. The usual 30-60ms answer
 		     would otherwise flicker a placeholder in and out on nearly every word.
