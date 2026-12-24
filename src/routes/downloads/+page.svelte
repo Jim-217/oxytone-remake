@@ -138,6 +138,8 @@
 				<ul>{@render row(wanted)}</ul>
 			{/if}
 		</section>
+	{:else if data.wanted && available}
+		<p class="card mb-6 bg-gray-50 p-4">This author cannot be downloaded yet.</p>
 	{/if}
 
 	{#if items.length}

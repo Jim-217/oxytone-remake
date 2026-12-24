@@ -8,6 +8,10 @@ sizes and checksums. The app reads the zips as they are, under the same keys
 A zip depends on nothing but its files: its entries are sorted and carry a fixed
 date, so a pack whose texts did not change keeps its checksum, and readers are not
 asked to download it again.
+
+	python3 seed/packs.py [source] [destination] [author or work ...]
+
+With authors (tlg0012) or single works (tlg0012/tlg001) named, only those are packed.
 """
 
 import hashlib
@@ -50,7 +54,7 @@ def pack(src, dst, name, title, files):
 	return {'name': name, 'title': title, 'bytes': os.path.getsize(path), 'sha256': sha256}
 
 
-def main(src, dst):
+def main(src='data/r2', dst='data/packs', *wanted):
 	os.makedirs(dst, exist_ok=True)
 	with open(f'{src}/index.html', encoding='utf-8') as f:
 		names = authors(f.read())
@@ -62,12 +66,22 @@ def main(src, dst):
 		files = definitions[i : i + DICTIONARY_PART]
 		packs.append(pack(src, dst, f'dictionary-{part}', 'LSJ and Wiktionary', files))
 
-	for author in sorted(os.listdir(f'{src}/read'), key=lambda a: names.get(a, a)):
-		files = [
-			file
-			for kind in ('read', 'translate')
-			for file in glob(f'{src}/{kind}/{author}/**/*.html', recursive=True)
-		]
+	works = {}
+	for author, _, work in (w.partition('/') for w in wanted or os.listdir(f'{src}/read')):
+		works.setdefault(author, []).append(work)
+	for author in sorted(works, key=lambda a: names.get(a, a)):
+		files = []
+		for work in works[author]:
+			# A work's files: tlg001.html, tlg001@edition.html and tlg001/page.html.
+			found = [
+				file
+				for kind in ('read', 'translate')
+				for file in glob(f'{src}/{kind}/{author}/**/*.html', recursive=True)
+				if not work or re.split('[/@.]', file.split(f'/{author}/')[1])[0] == work
+			]
+			if not found:
+				sys.exit(f'{author}/{work} has no files in {src}')
+			files += found
 		packs.append(pack(src, dst, author, names.get(author, author), files))
 
 	with open(f'{dst}/manifest.json', 'w', encoding='utf-8') as f:
@@ -76,4 +90,4 @@ def main(src, dst):
 
 
 if __name__ == '__main__':
-	main(*(sys.argv[1:] or ['data/r2', 'data/packs']))
+	main(*sys.argv[1:])
