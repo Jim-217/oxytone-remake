@@ -1,0 +1,69 @@
+@reference '../app.css';
+
+/* The tints of a verb's subject and objects, mirrored for dark mode as app.css does
+   with the colours used elsewhere. */
+:root {
+	--color-nom-50: light-dark(oklch(0.982 0.018 155.826), oklch(0.266 0.065 152.934));
+	--color-nom-200: light-dark(oklch(0.925 0.084 155.995), oklch(0.448 0.119 151.328));
+	--color-acc-50: light-dark(oklch(0.984 0.019 200.873), oklch(0.302 0.056 229.695));
+	--color-acc-200: light-dark(oklch(0.917 0.08 205.041), oklch(0.45 0.085 224.283));
+	--color-dat-50: light-dark(oklch(0.987 0.026 102.212), oklch(0.286 0.066 53.813));
+	--color-dat-200: light-dark(oklch(0.945 0.129 101.54), oklch(0.476 0.114 61.907));
+	--color-gen-50: light-dark(oklch(0.977 0.014 308.299), oklch(0.291 0.149 302.717));
+	--color-gen-200: light-dark(oklch(0.902 0.063 306.703), oklch(0.438 0.218 303.724));
+}
+
+/* What analysis.ts puts on the words around the selected one. */
+.w {
+	&.head {
+		@apply underline decoration-2 underline-offset-8;
+	}
+
+	&.sbj,
+	&.comp-obj,
+	&.acc-obj,
+	&.dat-obj,
+	&.gen-obj {
+		@apply rounded-xs outline-1;
+	}
+
+	&.sbj {
+		@apply bg-nom-50 outline-nom-200;
+	}
+
+	&.acc-obj {
+		@apply bg-acc-50 outline-acc-200;
+	}
+
+	&.comp-obj {
+		@apply bg-blue-50 outline-blue-200;
+	}
+
+	&.dat-obj {
+		@apply bg-dat-50 outline-dat-200;
+	}
+
+	&.gen-obj {
+		@apply bg-gen-50 outline-gen-200;
+	}
+
+	&.left-bound,
+	&.right-bound {
+		@apply relative;
+	}
+
+	/* Drawn rather than typed as 「 and 」, which only Asian fonts have. */
+	&.left-bound::before,
+	&.right-bound::after {
+		@apply absolute h-2.5 w-1.5 border-gray-500;
+		content: '';
+	}
+
+	&.left-bound::before {
+		@apply -top-0.5 -left-1 border-t-2 border-l-2;
+	}
+
+	&.right-bound::after {
+		@apply -right-1 -bottom-0.5 border-r-2 border-b-2;
+	}
+}

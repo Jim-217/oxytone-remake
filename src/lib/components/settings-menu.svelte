@@ -159,6 +159,22 @@
 						{/snippet}
 					</DropdownMenu.CheckboxItem>
 
+					{#if android}
+						<DropdownMenu.CheckboxItem
+							bind:checked={g.analysis}
+							closeOnSelect={false}
+							class={item}>
+							{#snippet children({ checked })}
+								{@render row(
+									'analysis',
+									checked,
+									'Shows how the selected word fits its sentence.',
+									analysisLegend
+								)}
+							{/snippet}
+						</DropdownMenu.CheckboxItem>
+					{/if}
+
 					<DropdownMenu.CheckboxItem
 						bind:checked={g.colors}
 						closeOnSelect={false}
@@ -248,6 +264,27 @@
 		</div>
 		{@render check(checked)}
 	</div>
+{/snippet}
+
+<!-- Each marking is shown the way it looks in the text. -->
+{#snippet analysisLegend()}
+	<ul class="list-inside list-disc pt-1 text-[0.65rem] text-gray-600 marker:text-gray-400">
+		<li>The <span class="underline">word it depends on</span> is underlined.</li>
+		<li>
+			The <span class="w left-bound right-bound text-inherit">words that depend on it</span> are
+			in brackets.
+		</li>
+		<li>
+			A verb's
+			<span class="bg-nom-50 outline-nom-200 rounded-xs outline">subject</span> and
+			<span class="bg-acc-50 outline-acc-200 rounded-xs outline">objects</span> are coloured.
+		</li>
+	</ul>
+	{#if g.content && g.content.dataset.analysis !== 'manual'}
+		<p class="pt-1 text-[0.65rem] text-gray-600">
+			This text was analysed by a program, so some of it will be wrong.
+		</p>
+	{/if}
 {/snippet}
 
 {#snippet check(checked: boolean)}
