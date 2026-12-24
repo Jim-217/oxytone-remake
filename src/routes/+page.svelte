@@ -4,6 +4,7 @@
 	import type { PageProps } from './$types'
 	import { dev } from '$app/env'
 	import { android } from '#lib/android.js'
+	import { filterWorks } from '#lib/filter-works.js'
 	import DownloadIcon from '~icons/heroicons/arrow-down-tray-16-solid'
 	import './styles.css'
 
@@ -12,6 +13,16 @@
 	let expanded = $state(true)
 	let hideFragments = $state(true)
 	let hideShort = $state(true)
+
+	// The app has no Ctrl-F.
+	let main = $state<HTMLElement>()
+	let query = $state('')
+	let found = $state(0)
+	$effect(() => {
+		// Again when the list itself is replaced.
+		void data.body
+		if (android && main) found = filterWorks(main, query)
+	})
 
 	const link = 'text-blue-700 underline decoration-2'
 	const ccbysa = 'https://creativecommons.org/licenses/by-sa/4.0/'
@@ -46,10 +57,12 @@
 	</h1>
 </hgroup>
 <main
+	bind:this={main}
 	class={[
 		'mx-auto mt-4 mb-12 max-w-4xl px-8 text-gray-800',
-		hideFragments && 'hide-fragments',
-		hideShort && 'hide-short'
+		// What is asked for by name is shown, however short.
+		hideFragments && !query.trim() && 'hide-fragments',
+		hideShort && !query.trim() && 'hide-short'
 	]}>
 	<div
 		class="card pointer-events-auto mt-8 mb-8 bg-gray-50 p-4 pt-2 text-gray-800 md:ml-24 lg:mx-auto lg:max-w-[60ch]">
@@ -90,6 +103,24 @@
 	<p class="mb-2 ml-24 text-sm text-gray-500 max-md:hidden">
 		<strong>Pro Tip: </strong> Use ⌘F / Ctrl-F to find a particular author or work.
 	</p>
+	{#if android}
+		<div class="mb-4 sm:ml-24">
+			<input
+				type="search"
+				bind:value={query}
+				placeholder="Find an author or a work"
+				aria-label="Find an author or a work"
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+				enterkeyhint="done"
+				onkeydown={e => e.key === 'Enter' && e.currentTarget.blur()}
+				class="pointer-events-auto w-full rounded-sm border border-gray-300 bg-white px-3 py-2 font-sans text-gray-800 placeholder:text-gray-500" />
+			{#if query.trim() && !found}
+				<p class="mt-2 font-sans text-sm text-gray-600">No author or work of that name.</p>
+			{/if}
+		</div>
+	{/if}
 	<div class="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 sm:ml-24">
 		<label
 			class="font-sans-sc pointer-events-auto flex items-baseline gap-x-2 whitespace-nowrap lowercase">
