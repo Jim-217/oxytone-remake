@@ -21,3 +21,7 @@ The app downloads them from the address in `packs_url` (`android/app/build.gradl
 `pnpm build:android`, then `./gradlew assembleDebug` in `android/`, with JDK 21 and the Android SDK. The APK is in `android/app/build/outputs/apk/debug/`. `./gradlew testDebugUnitTest` runs the tests, and `.github/workflows/android.yml` does all of it on each push.
 
 To try packs that are not published, serve `data/packs` on the device or through `adb reverse`, and build with `-PpacksUrl=http://127.0.0.1:8000/`.
+
+## Publishing the packs
+
+`.github/workflows/packs.yml` builds the databases from the corpus and publishes the packs as the release `packs`, with `docs/android-packs.md` as its description. `AUTHORS` in it lists the authors to include; keep the description's sources in step with it.

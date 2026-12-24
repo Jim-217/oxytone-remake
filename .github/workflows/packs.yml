@@ -1,0 +1,63 @@
+name: Android packs
+
+# Builds the texts and the dictionary from the corpus and publishes the Android app's
+# downloads as the release "packs", which the app looks for (docs/android.md).
+on:
+  push:
+    branches: [android-app]
+    paths: [.github/workflows/packs.yml, seed/packs.py]
+  workflow_dispatch:
+
+concurrency: packs
+
+env:
+  # Homer, the New Testament, Josephus, the Septuagint. A single work is written
+  # tlg0012/tlg001.
+  AUTHORS: tlg0012 tlg0031 tlg0526 tlg0527
+  # The deep stack is for `just glaux`, whose index sort recurses past the default.
+  BASEX_JVM: -Xmx11g -Xss900m
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Make room
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet && df -h .
+      - name: Install just, BaseX and Saxon
+        run: |
+          pipx install rust-just
+          wget -q https://files.basex.org/releases/13.2/BaseX132.zip
+          unzip -q BaseX132.zip -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/basex" ~/.basex
+          echo "$HOME/.basex/bin" >> "$GITHUB_PATH"
+          sed "s|/home/vincent/Code/oxytone|$PWD|; s|^DEBUG = true|DEBUG = false|" .basex.example > .basex
+          just saxon
+      - name: Fetch the corpus
+        run: |
+          just corpus > /dev/null
+          just translations
+          rm -f corpus.zip
+      - name: Build the databases
+        run: just seed > seed.log 2>&1 || { grep -v '^\s*at ' seed.log | tail -40; exit 1; }
+      - run: just export
+      - run: df -h . && find data/r2 -name '*.html' | wc -l
+      - run: python3 seed/packs.py data/r2 data/packs $AUTHORS
+      - run: cat data/packs/manifest.json
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view packs > /dev/null 2>&1 ||
+            gh release create packs --prerelease --latest=false --target "$GITHUB_SHA" --title 'Data for the Android app' --notes-file docs/android-packs.md
+          gh release edit packs --notes-file docs/android-packs.md
+          # The manifest last, so that it never names a pack that is not there yet.
+          gh release upload packs data/packs/*.zip --clobber
+          gh release upload packs data/packs/manifest.json --clobber
